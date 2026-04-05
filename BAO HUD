@@ -1,0 +1,175 @@
+-- [[ BAO HUD V22 - AVATAR TOGGLE & DROPDOWN - BY AI ĐỒNG NGHIỆP ]]
+local CG = game:GetService("CoreGui")
+local VIM = game:GetService("VirtualInputManager")
+
+if CG:FindFirstChild("BAO_HUD") then CG.BAO_HUD:Destroy() end
+local MainGui = Instance.new("ScreenGui", CG)
+MainGui.Name = "BAO_HUD"
+
+-- [ 🎯 VỊ TRÍ NHẤN NGẦM ]
+local function CreateTarget(pos)
+    local T = Instance.new("Frame", MainGui)
+    T.Size = UDim2.new(0, 45, 0, 45)
+    T.Position = pos
+    T.BackgroundTransparency = 1
+    T.Visible = false
+    return T
+end
+
+local Targets = {
+    ClickT = CreateTarget(UDim2.new(0.73, 0, 0.67, 0)),
+    Z = CreateTarget(UDim2.new(0.92, 0, 0.35, 0)),
+    X = CreateTarget(UDim2.new(0.92, 0, 0.48, 0)),
+    C = CreateTarget(UDim2.new(0.92, 0, 0.61, 0)),
+    V = CreateTarget(UDim2.new(0.92, 0, 0.74, 0))
+}
+
+-- [[ 🖼️ NÚT AVATAR ĐỂ ẨN/HIỆN MENU ]]
+local OpenBtn = Instance.new("ImageButton", MainGui)
+OpenBtn.Name = "AvatarLogo"
+OpenBtn.Size = UDim2.new(0, 45, 0, 45)
+OpenBtn.Position = UDim2.new(0, 100, 0, 5) -- Nằm kế bên nút hệ thống góc trên bên trái
+OpenBtn.BackgroundColor3 = Color3.fromRGB(0, 255, 255)
+OpenBtn.Image = "rbxassetid://6034287525" -- Ảnh mặc định, má có thể thay ID ảnh tùy thích
+OpenBtn.Active = true
+OpenBtn.Draggable = true
+Instance.new("UICorner", OpenBtn).CornerRadius = UDim.new(1, 0)
+local StrokeBtn = Instance.new("UIStroke", OpenBtn)
+StrokeBtn.Color = Color3.new(1, 1, 1) StrokeBtn.Thickness = 2
+
+-- [[ 🏆 MENU CHÍNH ]]
+local Main = Instance.new("Frame", MainGui)
+Main.Size = UDim2.new(0, 180, 0, 100)
+Main.Position = UDim2.new(0.1, 0, 0.3, 0)
+Main.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+Main.Draggable = true
+Main.Visible = true -- Mặc định hiện
+Instance.new("UICorner", Main)
+local MainStroke = Instance.new("UIStroke", Main)
+MainStroke.Color = Color3.fromRGB(0, 255, 255)
+
+-- Tiêu đề BAO HUD
+local Title = Instance.new("TextLabel", Main)
+Title.Text = "BAO HUD"
+Title.Size = UDim2.new(1, 0, 0, 20)
+Title.BackgroundTransparency = 1
+Title.TextColor3 = Color3.new(0, 1, 1)
+Title.Font = Enum.Font.SourceSansBold
+Title.TextSize = 14
+
+-- Logic Ẩn/Hiện Menu khi bấm Avatar
+OpenBtn.MouseButton1Click:Connect(function()
+    Main.Visible = not Main.Visible
+end)
+
+-- Nút Câu Cá
+local CBtn = Instance.new("TextButton", Main)
+CBtn.Text = "CÂU CÁ: TẮT"
+CBtn.Size = UDim2.new(0.9, 0, 0, 30)
+CBtn.Position = UDim2.new(0.05, 0, 0, 25)
+CBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+CBtn.TextColor3 = Color3.new(1,1,1)
+CBtn.Font = Enum.Font.SourceSansBold
+Instance.new("UICorner", CBtn)
+
+-- Nút Auto Skill (Chính)
+local SBtn = Instance.new("TextButton", Main)
+SBtn.Text = "SKILL: TẮT"
+SBtn.Size = UDim2.new(0.65, 0, 0, 30)
+SBtn.Position = UDim2.new(0.05, 0, 0, 60)
+SBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+SBtn.TextColor3 = Color3.new(1,1,1)
+SBtn.Font = Enum.Font.SourceSansBold
+Instance.new("UICorner", SBtn)
+
+-- Nút Mở Rộng Dropdown
+local DropBtn = Instance.new("TextButton", Main)
+DropBtn.Text = "v"
+DropBtn.Size = UDim2.new(0.2, 0, 0, 30)
+DropBtn.Position = UDim2.new(0.75, 0, 0, 60)
+DropBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+DropBtn.TextColor3 = Color3.new(1,1,1)
+DropBtn.Font = Enum.Font.SourceSansBold
+Instance.new("UICorner", DropBtn)
+
+-- Frame Dropdown
+local DropFrame = Instance.new("Frame", Main)
+DropFrame.Size = UDim2.new(0.9, 0, 0, 110)
+DropFrame.Position = UDim2.new(0.05, 0, 0, 95)
+DropFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+DropFrame.Visible = false
+Instance.new("UICorner", DropFrame)
+
+local IsOpen = false
+DropBtn.MouseButton1Click:Connect(function()
+    IsOpen = not IsOpen
+    DropFrame.Visible = IsOpen
+    DropBtn.Text = IsOpen and "^" or "v"
+    Main.Size = IsOpen and UDim2.new(0, 180, 0, 210) or UDim2.new(0, 180, 0, 100)
+end)
+
+-- Các nút chọn Skill
+local Selected = {Z = true, X = true, C = true, V = true}
+local function CreateSkillToggle(txt, y, key)
+    local b = Instance.new("TextButton", DropFrame)
+    b.Text = "SKILL "..txt..": BẬT"
+    b.Size = UDim2.new(1, 0, 0, 22)
+    b.Position = UDim2.new(0, 0, 0, y)
+    b.BackgroundColor3 = Color3.fromRGB(0, 100, 150)
+    b.TextColor3 = Color3.new(1,1,1)
+    b.Font = Enum.Font.SourceSansBold
+    b.TextSize = 10
+    Instance.new("UICorner", b)
+    
+    b.MouseButton1Click:Connect(function()
+        Selected[key] = not Selected[key]
+        b.Text = Selected[key] and "SKILL "..txt..": BẬT" or "SKILL "..txt..": TẮT"
+        b.BackgroundColor3 = Selected[key] and Color3.fromRGB(0, 100, 150) or Color3.fromRGB(40, 40, 40)
+    end)
+end
+
+CreateSkillToggle("Z", 5, "Z")
+CreateSkillToggle("X", 30, "X")
+CreateSkillToggle("C", 55, "C")
+CreateSkillToggle("V", 80, "V")
+
+-- [[ HÀM VẬN HÀNH ]]
+local Clicking, Skilling = false, false
+
+CBtn.MouseButton1Click:Connect(function()
+    Clicking = not Clicking
+    CBtn.Text = Clicking and "CÂU CÁ: ON" or "CÂU CÁ: OFF"
+    CBtn.BackgroundColor3 = Clicking and Color3.fromRGB(0, 150, 0) or Color3.fromRGB(50, 50, 50)
+end)
+
+SBtn.MouseButton1Click:Connect(function()
+    Skilling = not Skilling
+    SBtn.Text = Skilling and "SKILL: ON" or "SKILL: OFF"
+    SBtn.BackgroundColor3 = Skilling and Color3.fromRGB(150, 0, 200) or Color3.fromRGB(50, 50, 50)
+end)
+
+local function SmartClick(target)
+    local p = target.AbsolutePosition
+    VIM:SendMouseButtonEvent(p.X + 22, p.Y + 22, 0, true, game, 1)
+    task.wait(0.01)
+    VIM:SendMouseButtonEvent(p.X + 22, p.Y + 22, 0, false, game, 1)
+end
+
+task.spawn(function()
+    while true do
+        if Clicking then pcall(function() SmartClick(Targets.ClickT) end) end
+        task.wait(0.05)
+    end
+end)
+
+task.spawn(function()
+    while true do
+        if Skilling then
+            if Selected.Z then pcall(function() SmartClick(Targets.Z) end) task.wait(0.12) end
+            if Selected.X then pcall(function() SmartClick(Targets.X) end) task.wait(0.12) end
+            if Selected.C then pcall(function() SmartClick(Targets.C) end) task.wait(0.12) end
+            if Selected.V then pcall(function() SmartClick(Targets.V) end) task.wait(0.12) end
+        end
+        task.wait(0.4)
+    end
+end)
